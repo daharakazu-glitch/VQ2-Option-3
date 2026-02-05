@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Option 3: Comparison & Contrast (Education Styles)</title>
+    
+    <!-- Tailwind CSS (スタイリング用) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM (UI構築用) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel (JSX変換用) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Mobile Drag & Drop Polyfill (スマホでのドラッグ操作対応) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0-rc.2/default.css">
+    <script src="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0-rc.2/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mobile-drag-drop@2.3.0-rc.2/scroll-behaviour.min.js"></script>
+    <script>
+        // スマホでのタッチ操作を有効化
+        MobileDragDrop.polyfill({
+            dragImageTranslateOverride: MobileDragDrop.scrollBehaviourDragImageTranslateOverride
+        });
+        
+        // Tailwindの設定
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Times New Roman"', 'Times', 'serif'],
+                        sans: ['"Roboto"', '"Noto Sans JP"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 追加のカスタムスタイル */
+        body {
+            font-family: "Times New Roman", Times, serif;
+        }
+        .font-jp {
+            font-family: "Noto Sans JP", "Roboto", sans-serif;
+        }
+        /* ドラッグ中のスタイル調整 */
+        .dnd-poly-drag-image {
+            opacity: 0.9 !important;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <!-- Google Fonts for JP text -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-indigo-50 text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        // --- アイコンコンポーネント ---
+        const Icon = ({ children, size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const GripVertical = (props) => (
+            <Icon {...props}><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></Icon>
+        );
+        const CheckCircle2 = (props) => (
+            <Icon {...props}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></Icon>
+        );
+        const XCircle = (props) => (
+            <Icon {...props}><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></Icon>
+        );
+        const RotateCcw = (props) => (
+            <Icon {...props}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></Icon>
+        );
+        const BookOpen = (props) => (
+            <Icon {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></Icon>
+        );
+        const Mic = (props) => (
+            <Icon {...props}><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="23"/><line x1="8" x2="16" y1="23" y2="23"/></Icon>
+        );
+        const Square = (props) => (
+            <Icon {...props}><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></Icon>
+        );
+        const Play = (props) => (
+            <Icon {...props}><polygon points="5 3 19 12 5 21 5 3"/></Icon>
+        );
+        const Volume2 = (props) => (
+            <Icon {...props}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></Icon>
+        );
+        const HelpCircle = (props) => (
+            <Icon {...props}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></Icon>
+        );
+        const Lightbulb = (props) => (
+            <Icon {...props}><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2 1.5-3.5A6 6 0 0 0 6 8c0 1 .5 2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></Icon>
+        );
+        const Languages = (props) => (
+            <Icon {...props}><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></Icon>
+        );
+
+        // --- データ定義 (Option 3の内容) ---
+
+        const INTRO_TEXT = "Which would you like better, to study in Japan or in the United States? The two countries have very different styles of education.";
+        const OUTRO_TEXT = "Both styles of education have good sides and bad sides.";
+
+        // 正解順序: D -> C -> B -> A
+        // D: 日本の教育について（つなぎ言葉なし、導入）
+        // C: アメリカの教育について（On the other hand で対比）
+        // B: 行動への影響・日本の例（Furthermore で追加）
+        // A: 行動への影響・アメリカの例（In contrast で対比）
+
+        const SENTENCES_DATA = [
+            {
+                id: 'A',
+                text: "In contrast, students in the United States tend to be more independent. They acquire other valuable skills, such as leadership and expertise.",
+                meaning: "それに比べて、アメリカの生徒はより自立する傾向があります。彼らはリーダーシップや専門性など、ほかの価値ある技術を身につけるのです。",
+                marker: "In contrast",
+                markerDesc: "【対比】直前のB（日本の協調性）と対照の関係にある、アメリカの生徒の自立性について述べています。"
+            },
+            {
+                id: 'B',
+                text: "Furthermore, each style of education affects how students get along with others. Japanese students usually learn the same thing at the same time. Consequently, they will learn how to follow directions and find their place in a team.",
+                meaning: "さらに、それぞれの教育方法はどのように生徒が他者と関わっていくかにも影響します。日本の生徒はたいてい同時に同じことを学びます。その結果、指示に従い、チームの中での居場所を見つける方法を身につけます。",
+                marker: "Furthermore",
+                markerDesc: "【追加】教育内容（D, C）に追加して、生徒の行動への影響を述べるため、「さらに」で話を展開しています。"
+            },
+            {
+                id: 'C',
+                text: "On the other hand, American education can be described as being more \"narrow and deep.\" Each student takes subjects they like or are more interested in.",
+                meaning: "他方、アメリカの教育はより「狭く深く」であると表されます。生徒はそれぞれ自分の好きな教科や、より興味のある教科を受講します。",
+                marker: "On the other hand",
+                markerDesc: "【対比】Dは「日本の教育内容」を述べており、それと対照の関係にある「アメリカの教育内容」を述べるために使われています。"
+            },
+            {
+                id: 'D',
+                text: "Japanese education is, so to say, \"wide and shallow.\" All students learn a wide range of knowledge together in every subject, but their knowledge is not very deep.",
+                meaning: "日本の教育は、いわば「広く浅く」です。生徒はどの教科でも幅広い知識を一緒に学びますが、その知識はあまり深くありません。",
+                marker: "(No connector)",
+                markerDesc: "【導入】他の選択肢はすべて「つなぎの言葉」で始まっています。導入文に自然につながるのは、つなぎの言葉がないDのみです。"
+            }
+        ];
+
+        const VOCABULARY = [
+            { en: "independent", jp: "自立した" },
+            { en: "expertise", jp: "専門性、専門知識" },
+            { en: "consequently", jp: "結果として" },
+            { en: "in contrast", jp: "対照的に、それに比べて" },
+            { en: "on the other hand", jp: "他方で" },
+            { en: "furthermore", jp: "さらに" },
+            { en: "wide and shallow", jp: "広く浅く" },
+            { en: "narrow and deep", jp: "狭く深く" }
+        ];
+
+        // --- ユーティリティ ---
+        const shuffleArray = (array) => {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        };
+
+        // --- コンポーネント ---
+
+        // 1. ドラッグ＆ドロップ用カード
+        const DraggableCard = ({ sentence, index, moveCard, isChecked, correctOrder }) => {
+            const isCorrectPosition = sentence.id === correctOrder[index].id;
+            
+            let bgColor = "bg-white";
+            let borderColor = "border-slate-300";
+            let textColor = "text-slate-800";
+
+            if (isChecked) {
+                if (isCorrectPosition) {
+                    bgColor = "bg-green-50";
+                    borderColor = "border-green-500";
+                    textColor = "text-green-900";
+                } else {
+                    bgColor = "bg-red-50";
+                    borderColor = "border-red-400";
+                    textColor = "text-red-900";
+                }
+            }
+
+            return (
+                <div 
+                    className={`relative flex gap-4 p-5 mb-4 rounded-lg border-2 shadow-sm transition-all duration-200 font-serif ${bgColor} ${borderColor} ${isChecked ? '' : 'hover:shadow-md cursor-grab active:cursor-grabbing'}`}
+                    draggable={!isChecked}
+                    onDragStart={(e) => {
+                        if (isChecked) {
+                            e.preventDefault();
+                            return;
+                        }
+                        e.dataTransfer.setData('text/plain', index);
+                        e.dataTransfer.effectAllowed = 'move';
+                    }}
+                    onDragOver={(e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                    }}
+                    onDrop={(e) => {
+                        e.preventDefault();
+                        const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
+                        moveCard(fromIndex, index);
+                    }}
+                >
+                    <div className={`flex-shrink-0 pt-1 ${isChecked ? 'opacity-50' : 'text-slate-400'}`}>
+                        <GripVertical size={32} />
+                    </div>
+                    
+                    <div className="flex-shrink-0 pt-1">
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold text-xl font-serif">
+                            {sentence.id}
+                        </span>
+                    </div>
+
+                    <div className="flex-1">
+                        <p className={`text-xl md:text-2xl leading-relaxed ${textColor}`}>
+                            {sentence.text}
+                        </p>
+                    </div>
+                    
+                    {isChecked && (
+                        <div className="flex-shrink-0 ml-2 pt-1">
+                            {isCorrectPosition ? (
+                                <CheckCircle2 className="text-green-600" size={36} />
+                            ) : (
+                                <XCircle className="text-red-500" size={36} />
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // 2. 音声録音・再生コンポーネント
+        const AudioRecorder = ({ text }) => {
+            const [isRecording, setIsRecording] = useState(false);
+            const [audioURL, setAudioURL] = useState(null);
+            const mediaRecorderRef = useRef(null);
+            const chunksRef = useRef([]);
+
+            const playNativeAudio = () => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            };
+
+            const startRecording = async () => {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorderRef.current = new MediaRecorder(stream);
+                    chunksRef.current = [];
+
+                    mediaRecorderRef.current.ondataavailable = (e) => {
+                        if (e.data.size > 0) chunksRef.current.push(e.data);
+                    };
+
+                    mediaRecorderRef.current.onstop = () => {
+                        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+                        const url = URL.createObjectURL(blob);
+                        setAudioURL(url);
+                    };
+
+                    mediaRecorderRef.current.start();
+                    setIsRecording(true);
+                } catch (err) {
+                    alert("マイクの使用が許可されていないか、エラーが発生しました。");
+                    console.error(err);
+                }
+            };
+
+            const stopRecording = () => {
+                if (mediaRecorderRef.current && isRecording) {
+                    mediaRecorderRef.current.stop();
+                    setIsRecording(false);
+                    mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+                }
+            };
+
+            return (
+                <div className="flex flex-wrap items-center gap-3 mt-4">
+                    <button 
+                        onClick={playNativeAudio}
+                        className="flex items-center gap-2 px-4 py-2 text-sm md:text-base font-bold text-blue-800 bg-blue-100 rounded-full hover:bg-blue-200 transition-colors font-serif"
+                    >
+                        <Volume2 size={18} /> Listen
+                    </button>
+
+                    {!isRecording ? (
+                        <button 
+                            onClick={startRecording}
+                            className="flex items-center gap-2 px-4 py-2 text-sm md:text-base font-bold text-slate-700 bg-slate-200 rounded-full hover:bg-slate-300 transition-colors font-serif"
+                        >
+                            <Mic size={18} /> Record
+                        </button>
+                    ) : (
+                        <button 
+                            onClick={stopRecording}
+                            className="flex items-center gap-2 px-4 py-2 text-sm md:text-base font-bold text-white bg-red-600 rounded-full hover:bg-red-700 transition-colors animate-pulse font-serif"
+                        >
+                            <Square size={18} /> Stop
+                        </button>
+                    )}
+
+                    {audioURL && !isRecording && (
+                        <button 
+                            onClick={() => new Audio(audioURL).play()}
+                            className="flex items-center gap-2 px-4 py-2 text-sm md:text-base font-bold text-green-800 bg-green-100 rounded-full hover:bg-green-200 transition-colors font-serif"
+                        >
+                            <Play size={18} /> Playback
+                        </button>
+                    )}
+                </div>
+            );
+        };
+
+        // --- メインアプリ ---
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('order');
+            const [currentSentences, setCurrentSentences] = useState([]);
+            const [isChecked, setIsChecked] = useState(false);
+            const [score, setScore] = useState(0);
+
+            // 正解順序: D, C, B, A
+            const correctOrderIds = ['D', 'C', 'B', 'A'];
+            const correctOrder = correctOrderIds.map(id => SENTENCES_DATA.find(s => s.id === id));
+
+            useEffect(() => {
+                resetGame();
+            }, []);
+
+            const resetGame = () => {
+                setCurrentSentences(shuffleArray(SENTENCES_DATA));
+                setIsChecked(false);
+                setScore(0);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const moveCard = (fromIndex, toIndex) => {
+                const updated = [...currentSentences];
+                const [movedItem] = updated.splice(fromIndex, 1);
+                updated.splice(toIndex, 0, movedItem);
+                setCurrentSentences(updated);
+            };
+
+            const checkAnswer = () => {
+                let newScore = 0;
+                currentSentences.forEach((sentence, index) => {
+                    if (sentence.id === correctOrder[index].id) {
+                        newScore++;
+                    }
+                });
+                setScore(newScore);
+                setIsChecked(true);
+                // スムーズに結果までスクロール
+                setTimeout(() => {
+                     window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }, 100);
+            };
+
+            // --- UI部品 ---
+
+            const renderOrderTab = () => (
+                <div className="max-w-5xl mx-auto font-serif">
+                    <div className="bg-white p-6 mb-6 rounded-lg border border-slate-300 shadow-sm">
+                        <span className="block text-sm font-bold text-slate-500 mb-2 uppercase tracking-widest">Introduction</span>
+                        <p className="text-xl md:text-2xl text-slate-800 leading-relaxed">
+                            {INTRO_TEXT}
+                        </p>
+                        <p className="mt-3 text-sm text-slate-500 font-jp">
+                            日本語訳: 日本とアメリカ合衆国、あなたはどちらで勉強したいでしょうか。この2国の教育方法は大いに異なります。
+                        </p>
+                    </div>
+
+                    <div className="bg-blue-50 border-l-8 border-blue-600 p-6 mb-8 rounded-r-xl shadow-sm">
+                        <h2 className="text-xl md:text-2xl font-bold text-blue-900 mb-2 flex items-center gap-3">
+                            <HelpCircle size={28} />
+                            Rearrange the Sentences
+                        </h2>
+                        <p className="text-lg text-blue-800">
+                            Drag and drop the sentences (A-D) below to complete the paragraph.
+                        </p>
+                    </div>
+
+                    <div className="space-y-2 mb-6">
+                        {currentSentences.map((sentence, index) => (
+                            <DraggableCard
+                                key={sentence.id}
+                                index={index}
+                                sentence={sentence}
+                                moveCard={moveCard}
+                                isChecked={isChecked}
+                                correctOrder={correctOrder}
+                            />
+                        ))}
+                    </div>
+
+                    <div className="bg-white p-6 mb-8 rounded-lg border border-slate-300 shadow-sm">
+                        <span className="block text-sm font-bold text-slate-500 mb-2 uppercase tracking-widest">Conclusion</span>
+                        <p className="text-xl md:text-2xl text-slate-800 leading-relaxed">
+                            {OUTRO_TEXT}
+                        </p>
+                        <p className="mt-3 text-sm text-slate-500 font-jp">
+                            日本語訳: どちらの教育方法にも良い面と悪い面があります。
+                        </p>
+                    </div>
+
+                    <div className="flex justify-center gap-6 sticky bottom-6 z-10 pb-4">
+                        {!isChecked ? (
+                            <button
+                                onClick={checkAnswer}
+                                className="flex items-center gap-3 px-8 md:px-12 py-4 bg-blue-800 text-white text-xl font-bold rounded-full shadow-xl hover:bg-blue-900 hover:scale-105 transition-all font-serif"
+                            >
+                                <CheckCircle2 size={28} />
+                                Check Answer
+                            </button>
+                        ) : (
+                            <div className="flex flex-col items-center gap-4 w-full px-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                <div className="text-2xl md:text-3xl font-bold text-slate-800 bg-white px-10 py-4 rounded-full shadow-lg border border-slate-200">
+                                    Score: <span className={score === SENTENCES_DATA.length ? "text-green-600" : "text-amber-500"}>{score}</span> / {SENTENCES_DATA.length}
+                                </div>
+                                <button
+                                    onClick={resetGame}
+                                    className="flex items-center gap-3 px-10 py-3 bg-slate-600 text-white text-lg md:text-xl font-bold rounded-full shadow hover:bg-slate-700 transition-all font-serif"
+                                >
+                                    <RotateCcw size={24} />
+                                    Try Again
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+
+            const renderExplainTab = () => (
+                <div className="max-w-5xl mx-auto space-y-8 font-serif pb-10">
+                    <div className="bg-amber-50 border-l-8 border-amber-500 p-6 rounded-r-xl shadow-sm">
+                        <h2 className="text-2xl font-bold text-amber-900 mb-2 flex items-center gap-3">
+                            <Lightbulb size={28} />
+                            Comparison & Contrast
+                        </h2>
+                        <p className="text-xl text-amber-800">
+                            Understanding how "Connectors" (つなぎ言葉) guide the flow of logic.
+                        </p>
+                    </div>
+
+                    <div className="space-y-8">
+                        {correctOrder.map((sentence, index) => (
+                            <div key={sentence.id} className="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                                <div className="absolute top-0 left-0 bg-slate-200 px-4 py-2 rounded-br-xl font-bold text-slate-600 text-lg md:text-xl">
+                                    {index + 1}. Sentence {sentence.id}
+                                </div>
+                                
+                                <div className="mt-8 mb-4">
+                                    <p className="text-2xl md:text-3xl font-medium text-slate-800 leading-relaxed">
+                                        {sentence.text}
+                                    </p>
+                                    {/* 音声機能 */}
+                                    <div className="mt-4 border-t border-slate-100 pt-3">
+                                        <AudioRecorder text={sentence.text} />
+                                    </div>
+                                </div>
+                                
+                                <div className="space-y-5">
+                                    <p className="text-lg text-slate-600 pb-4 border-b border-dashed border-slate-300 font-jp">
+                                        {sentence.meaning}
+                                    </p>
+
+                                    <div className="bg-amber-50 p-5 rounded-lg border border-amber-200">
+                                        <div className="flex items-center gap-3 mb-2">
+                                            <span className="px-3 py-1 bg-amber-700 text-white text-sm font-bold rounded uppercase tracking-wider">
+                                                Point
+                                            </span>
+                                            <span className="text-xl font-bold text-amber-900">
+                                                {sentence.marker}
+                                            </span>
+                                        </div>
+                                        <p className="text-lg text-amber-900 font-medium leading-relaxed font-jp">
+                                            {sentence.markerDesc}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            const renderVocabTab = () => (
+                <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 font-serif pb-10">
+                    {VOCABULARY.map((word, index) => (
+                        <div key={index} className="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div className="mb-6">
+                                <h3 className="text-3xl font-bold text-slate-900 mb-3">
+                                    {word.en}
+                                </h3>
+                                <p className="text-xl text-slate-600 font-jp">{word.jp}</p>
+                            </div>
+                            <div className="pt-6 border-t border-slate-100">
+                                <AudioRecorder text={word.en} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-indigo-50 text-slate-800">
+                    {/* Header */}
+                    <header className="bg-white border-b border-slate-300 sticky top-0 z-20 shadow-sm">
+                        <div className="max-w-6xl mx-auto px-4 md:px-6 h-20 md:h-24 flex items-center justify-between">
+                            <div>
+                                <h1 className="text-2xl md:text-3xl font-bold text-indigo-900 tracking-tight font-serif">
+                                    Option 3: Comparison & Contrast
+                                </h1>
+                                <p className="text-sm md:text-lg text-slate-500 italic">
+                                    Education Styles (Japan vs USA)
+                                </p>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Tabs */}
+                    <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8">
+                        <div className="flex p-2 bg-white rounded-xl shadow-sm border border-slate-300 mb-8 md:mb-10 overflow-x-auto">
+                            <button
+                                onClick={() => setActiveTab('order')}
+                                className={`flex-1 flex items-center justify-center gap-2 md:gap-3 py-3 md:py-4 px-2 rounded-lg text-sm md:text-xl font-bold transition-all whitespace-nowrap ${
+                                    activeTab === 'order' 
+                                        ? 'bg-blue-100 text-blue-900 shadow-sm' 
+                                        : 'text-slate-500 hover:bg-slate-50'
+                                }`}
+                            >
+                                <RotateCcw className="w-5 h-5 md:w-6 md:h-6" />
+                                Ordering
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('explain')}
+                                className={`flex-1 flex items-center justify-center gap-2 md:gap-3 py-3 md:py-4 px-2 rounded-lg text-sm md:text-xl font-bold transition-all whitespace-nowrap ${
+                                    activeTab === 'explain' 
+                                        ? 'bg-amber-100 text-amber-900 shadow-sm' 
+                                        : 'text-slate-500 hover:bg-slate-50'
+                                }`}
+                            >
+                                <BookOpen className="w-5 h-5 md:w-6 md:h-6" />
+                                Explanation
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('vocab')}
+                                className={`flex-1 flex items-center justify-center gap-2 md:gap-3 py-3 md:py-4 px-2 rounded-lg text-sm md:text-xl font-bold transition-all whitespace-nowrap ${
+                                    activeTab === 'vocab' 
+                                        ? 'bg-green-100 text-green-900 shadow-sm' 
+                                        : 'text-slate-500 hover:bg-slate-50'
+                                }`}
+                            >
+                                <Languages className="w-5 h-5 md:w-6 md:h-6" />
+                                Vocabulary
+                            </button>
+                        </div>
+
+                        {/* Content Area */}
+                        <div className="animate-in fade-in duration-300 min-h-[50vh]">
+                            {activeTab === 'order' && renderOrderTab()}
+                            {activeTab === 'explain' && renderExplainTab()}
+                            {activeTab === 'vocab' && renderVocabTab()}
+                        </div>
+                    </div>
+                    
+                    {/* Footer */}
+                    <footer className="text-center py-8 text-slate-400 text-sm">
+                        Based on Option 3 Materials
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
